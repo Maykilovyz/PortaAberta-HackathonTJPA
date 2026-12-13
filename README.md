@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/banner.png" alt="Porta Aberta (ByteMe): A IA entende. A regra decide. Finalista do Hackathon TJPA 2026" width="100%"></p>
+
 # ByteMe (Porta Aberta): porta única de atendimento do TJPA
 
 Protótipo funcional da equipe ByteMe para o **Hackathon TJPA 2026, Desafio 3** (atendimento presencial e virtual ao jurisdicionado). A pessoa conta o problema do jeito dela; a IA entende; **regras jurídicas auditáveis decidem** para onde ir, o que levar e se precisa de advogado; o atendente recebe a ficha pronta.
@@ -42,6 +44,18 @@ Com a regra dos salários mínimos, o mesmo caso muda de destino: **R$ 2.500 vai
 | Totem | `/cidadao?totem=1` | Mesma tela com letra grande, pensada para o fórum |
 | Advogado | `/advogado` | Menu com OAB e motivo (sem IA): horário marcado ou senha |
 | Atendente | `/atendente` | Fila, emergências no topo, "Chamar", "Concluir", "Triagem correta?" |
+
+## Apresentação (pitch)
+
+Slides usados na final de 06/11. O pitch tinha cerca de 3 minutos e uma demonstração ao vivo.
+
+<img src="docs/img/pitch-2-solucao.png" alt="Slide: Ela escreve. A regra responde." width="100%">
+
+| Equipe e piloto de 90 dias | Próximos passos: Atende, Inclui, Aprende |
+|---|---|
+| <img src="docs/img/pitch-3-equipe-piloto.png" width="100%"> | <img src="docs/img/pitch-4-futuro.png" width="100%"> |
+
+Atende já funciona na v0. Inclui (anfitrião com tablet, Libras, voz, leitor de tela) e Aprende (radar anônimo, horário certo, outras comarcas) são propostas, ainda não implementadas.
 
 ## Diferenciais
 
