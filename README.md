@@ -1,10 +1,58 @@
-# ByteMe: porta única de atendimento do TJPA
+# ByteMe (Porta Aberta): porta única de atendimento do TJPA
 
-Protótipo da equipe ByteMe para o **Hackathon TJPA 2026, Desafio 3**. O cidadão (ou o advogado) conta o problema com as próprias palavras; a IA transforma o relato numa ficha; regras fixas decidem para onde a pessoa vai, se precisa de advogado, o que levar, e geram senha e fila.
+Protótipo funcional da equipe ByteMe para o **Hackathon TJPA 2026, Desafio 3** (atendimento presencial e virtual ao jurisdicionado). A pessoa conta o problema do jeito dela; a IA entende; **regras jurídicas auditáveis decidem** para onde ir, o que levar e se precisa de advogado; o atendente recebe a ficha pronta.
 
 > **Protótipo com dados fictícios.** Nenhum dado real de pessoa ou processo. Unidades, endereços e regras jurídicas estão marcados como "a confirmar" e precisam ser validados com o TJPA.
 
-## A ideia em uma linha: a IA interpreta, o código decide
+## O problema
+
+> "Não faço ideia do que eu to lendo."
+
+Quem não conhece o sistema da Justiça chega ao fórum sem saber aonde ir, o que levar e se precisa de advogado, e volta para casa sem ter resolvido. O desafio do edital pede um atendimento que funcione no balcão e à distância, sem ser só "mais um chatbot" nem um canal isolado.
+
+**Exemplo:** dona Rita, geladeira de R$ 2.500 que quebrou, moradora de Ananindeua. Hoje ela pergunta na fila, pega a senha errada e volta outro dia.
+
+## A solução em uma linha: a IA interpreta, o código decide
+
+1. A pessoa escreve (ou toca no totem) com as próprias palavras: *"minha geladeira quebrou e a loja não quer trocar"*.
+2. A IA só preenche uma **ficha** (assunto de uma lista fechada, cidade, valor, urgência, tipo de autor). Ela nunca escolhe a unidade nem diz se precisa de advogado.
+3. O código pergunta só o que falta (no máximo 4 perguntas) e aplica a **tabela de regras da equipe jurídica**.
+4. A pessoa recebe a resposta pronta: onde ir, o que levar, se precisa de advogado, **senha e protocolo**. O atendente vê a mesma ficha na fila e não precisa repetir a conversa.
+
+Com a regra dos salários mínimos, o mesmo caso muda de destino: **R$ 2.500 vai ao Juizado Especial Cível, sem advogado; R$ 70 mil vai à Vara Cível, com advogado.**
+
+## Demonstração
+
+**Caminho do cidadão** (hub no padrão visual do TJPA, celular):
+
+| 1. Início | 2. Resposta da IA | 3. Senha e onde ir |
+|---|---|---|
+| <img src="docs/img/hub-1-inicio.png" width="240"> | <img src="docs/img/hub-2-resposta.png" width="240"> | <img src="docs/img/hub-3-senha.png" width="240"> |
+
+**Telas da versão 0 (app Next.js):**
+
+| Cidadão: conversa e senha | Atendente: fila em tempo real | Advogado: menu sem IA |
+|---|---|---|
+| <img src="docs/img/v0-cidadao-resultado.png" width="240"> | <img src="docs/img/v0-atendente-fila.png" width="240"> | <img src="docs/img/v0-advogado.png" width="240"> |
+
+| Tela | Endereço | Para quê |
+|---|---|---|
+| Início | `/` | Escolher cidadão ou advogado |
+| Cidadão | `/cidadao` | Chat com a IA, senha e avaliação |
+| Totem | `/cidadao?totem=1` | Mesma tela com letra grande, pensada para o fórum |
+| Advogado | `/advogado` | Menu com OAB e motivo (sem IA): horário marcado ou senha |
+| Atendente | `/atendente` | Fila, emergências no topo, "Chamar", "Concluir", "Triagem correta?" |
+
+## Diferenciais
+
+- **Auditável:** unidade, competência e regra dos 20/40 salários mínimos vêm de tabela em código. Toda decisão fica gravada com o motivo.
+- **Risco vai direto a uma pessoa:** palavras de violência ou ameaça são checadas em toda mensagem, sem IA, e mostram 190/180/192. "Quero falar com uma pessoa" funciona a qualquer momento.
+- **Protocolo único** para totem, site, WhatsApp (simulado) e balcão.
+- **Ficha pronta para o atendente:** a triagem encurta o atendimento humano em vez de substituí-lo.
+- **Resposta de ação, não de texto:** onde ir, o que levar, se precisa de advogado, com opção de ouvir a resposta.
+- **Inclusão:** frases curtas, botões grandes, letra grande no totem. Voz, ícones e Libras são próximos passos.
+
+## Arquitetura
 
 ```
 Cidadão escreve ──► risco/pedido de humano (palavras, sem IA)
@@ -15,9 +63,7 @@ Cidadão escreve ──► risco/pedido de humano (palavras, sem IA)
                                   └─► resposta por modelo pronto + senha + fila do atendente
 ```
 
-- A IA **nunca** escolhe a unidade nem diz se a pessoa precisa de advogado. Ela só preenche a ficha.
-- Toda decisão fica gravada com o motivo (auditoria e painel).
-- "Falar com uma pessoa" funciona a qualquer momento. Sinal de violência ou ameaça mostra 190/180/192 e chama um atendente.
+Stack: Next.js 16 (App Router), React 19, TypeScript, Zod; LLM por API (Gemini, com reserva Groq), sem treino nem fine-tuning; Supabase opcional para os atendimentos.
 
 ## Como rodar no seu computador
 
