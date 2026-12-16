@@ -4,6 +4,8 @@
 
 Protótipo funcional da equipe ByteMe para o **Hackathon TJPA 2026, Desafio 3** (atendimento presencial e virtual ao jurisdicionado). A pessoa conta o problema do jeito dela; a IA entende; **regras jurídicas auditáveis decidem** para onde ir, o que levar e se precisa de advogado; o atendente recebe a ficha pronta.
 
+> 🏆 **Finalista do Hackathon TJPA 2026: 9º lugar entre 54 equipes.**
+
 > **Protótipo com dados fictícios.** Nenhum dado real de pessoa ou processo. Unidades, endereços e regras jurídicas estão marcados como "a confirmar" e precisam ser validados com o TJPA.
 
 ## O problema
@@ -79,71 +81,17 @@ Cidadão escreve ──► risco/pedido de humano (palavras, sem IA)
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Zod; LLM por API (Gemini, com reserva Groq), sem treino nem fine-tuning; Supabase opcional para os atendimentos.
 
-## Como rodar no seu computador
+## Como rodar
 
-Precisa do **Node.js 20.12 ou mais novo** (recomendado 22).
+Precisa do Node.js 20.12 ou mais novo.
 
 ```bash
 npm install
-cp .env.example .env.local      # no Windows: copy .env.example .env.local
-# abra .env.local e cole a sua chave em GEMINI_API_KEY
-npm run dev
+cp .env.example .env.local   # cole sua chave do Gemini em GEMINI_API_KEY
+npm run dev                  # abre em http://localhost:3000
 ```
 
-Abra http://localhost:3000.
-
-| Tela | Endereço | Para quê |
-|---|---|---|
-| Início | `/` | Escolher cidadão ou advogado |
-| Cidadão | `/cidadao` | Chat com a IA, senha e avaliação |
-| Advogado | `/advogado` | Menu com OAB e motivo (sem IA), horário marcado ou senha |
-| Atendente | `/atendente` | Fila em tempo real, emergências no topo, "Chamar", "Concluir", "Triagem correta?" |
-| Totem | `/cidadao?totem=1` | Mesma tela do cidadão com letra grande |
-
-A chave do Gemini é criada de graça em https://aistudio.google.com (sem cartão). **Nunca** suba o `.env.local` para o GitHub (ele já está no `.gitignore`).
-
-### Variáveis do `.env.local`
-
-| Variável | O que é | Padrão |
-|---|---|---|
-| `GEMINI_API_KEY` | Chave do Google AI Studio | (obrigatória) |
-| `GEMINI_MODELS` | Modelos tentados em ordem; se um estiver sobrecarregado, passa para o próximo | `gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.8-flash` |
-| `GROQ_API_KEY` / `GROQ_MODEL` | Reserva opcional, usada se todos os modelos do Gemini falharem | vazio / `openai/gpt-oss-120b` |
-| `SALARIO_MINIMO` | Valor em reais usado na regra dos 20/40 salários mínimos | `1621` |
-| `CIDADES` | Cidades atendidas. Com uma só, a IA não pergunta a cidade | `Ananindeua` |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Banco de dados online (opcional). Sem elas, os atendimentos ficam num arquivo do computador | vazio |
-
-### Ligar o Supabase (necessário para publicar na internet)
-1. Crie um projeto em https://supabase.com (região São Paulo).
-2. Em **SQL Editor**, cole todo o conteúdo de [`docs/supabase-schema.sql`](docs/supabase-schema.sql) e clique em Run.
-3. Em **Project Settings > API**, copie a **Project URL** e a chave **secreta** (`service_role` ou `sb_secret_...`). Nunca use a chave pública (`anon`/`publishable`) e nunca coloque a secreta em código do navegador ou no GitHub.
-4. Cole as duas no `.env.local` (`SUPABASE_URL=` e `SUPABASE_SERVICE_ROLE_KEY=`) e reinicie o `npm run dev`. Os atendimentos passam a aparecer na tabela `atendimentos`.
-5. Na Vercel, cadastre as mesmas variáveis (e `GEMINI_API_KEY`) em Settings > Environment Variables.
-
-Os arquivos `data/*.json` (assuntos, unidades, órgãos) continuam no repositório: só os atendimentos vão para o banco.
-
-## Scripts
-
-| Comando | O que faz |
-|---|---|
-| `npm run dev` | Sobe o sistema em modo de desenvolvimento |
-| `npm run build` e `npm start` | Versão de produção |
-| `npm run testar-regras` | Testa as regras fixas sem IA (grátis, instantâneo) |
-| `npm run testar-frases` | Roda as frases de teste na IA de verdade e grava `docs/relatorio-testes.md` |
-| `npm run importar-planilha` | Lê `planilha/tabela-assuntos-amyr.xlsx` e gera os arquivos de `data/` |
-
-### Trocar a tabela de assuntos
-A equipe jurídica mantém `planilha/base-de-conhecimento-organizada.xlsx` (abas Assuntos, Unidades, Órgãos externos, Motivos advogado, Frases de teste; cabeçalho legível na linha 3). Depois de receber uma versão nova:
-
-```bash
-npm run importar-planilha      # lê a planilha e gera data/*.json
-npm run testar-regras
-npm run testar-frases
-```
-
-O importador também lê o modelo antigo (`planilha/tabela-assuntos-amyr.xlsx`, passado como argumento: `node scripts/importar-planilha.mjs planilha/tabela-assuntos-amyr.xlsx`). O formato é detectado pela aba "Resumo".
-
-Linhas com status "Descartar" ficam de fora. Enquanto a tabela não estiver toda confirmada ("Revisar com Amyr" e "Verificar dado" ainda entram), vale a constante `INCLUIR_EXEMPLOS` em `scripts/importar-planilha.mjs`. Com `false`, só as linhas "Confirmado" entram.
+A chave é gratuita em [aistudio.google.com](https://aistudio.google.com). Nunca suba o `.env.local` para o GitHub. As demais variáveis (modelos, cidades, salário mínimo, Supabase opcional) estão comentadas em `.env.example`. Para testar as regras sem IA: `npm run testar-regras`.
 
 ## Resultado dos testes (25/10/2026)
 
